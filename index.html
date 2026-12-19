@@ -166,11 +166,11 @@ $('authBtn').onclick = async () => {
   $('authBtn').disabled = true;
   try {
     if (registerMode) {
-      const { data, error } = await sb.auth.signUp({ email, password });
+      const { data, error } = await sb.auth.signUp({
+        email, password, options: { data: { name, phone: digits } }
+      });
       if (error) throw error;
       if (!data.session) throw new Error('CONFIRM_ON');
-      const { error: pe } = await sb.from('profiles').insert({ id: data.user.id, name, phone: digits });
-      if (pe) throw pe;
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
@@ -191,6 +191,7 @@ $('logout').onclick = async () => { await sb.auth.signOut(); };
 /* ---------- קבוצות ---------- */
 async function loadGroups() {
   const { data, error } = await sb.from('groups').select('*').order('created_at');
+  $('homeErr').textContent = '';
   const list = $('groupList'); list.innerHTML = '';
   if (error) { $('homeErr').textContent = error.message; return; }
   if (!data.length) {
@@ -321,8 +322,16 @@ $('shareBtn').onclick = async () => {
 
 /* ---------- הפעלה ---------- */
 async function enterApp() {
-  const { data: prof } = await sb.from('profiles').select('name').eq('id', me.id).maybeSingle();
-  if (prof) { names[me.id] = prof.name; $('hello').textContent = 'שלום ' + prof.name; }
+  let { data: prof } = await sb.from('profiles').select('name').eq('id', me.id).maybeSingle();
+  if (!prof) {
+    // גיבוי: אם משום מה אין פרופיל, יוצרים אותו מהנתונים שנשמרו בהרשמה
+    const meta = me.user_metadata || {};
+    const name = meta.name || 'משתמש';
+    await sb.from('profiles').insert({ id: me.id, name, phone: meta.phone || '' });
+    prof = { name };
+  }
+  names[me.id] = prof.name;
+  $('hello').textContent = 'שלום ' + prof.name;
   show('home');
   const pending = localStorage.getItem('pendingJoin');
   if (pending) {
