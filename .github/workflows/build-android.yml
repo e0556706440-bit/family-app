@@ -25,9 +25,13 @@ jobs:
         with:
           node-version: 22
 
+          
       - name: Setup Android
-        uses: android-actions/setup-android@v3
-
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+          
+          
       - name: Extract project
         run: |
           unzip -q family-app-with-android-build-workflow.zip -d build-src
