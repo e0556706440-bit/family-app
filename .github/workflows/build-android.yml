@@ -25,27 +25,19 @@ jobs:
         with:
           node-version: 22
 
-          
       - name: Setup Android
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools'
-          
-          
-      - name: Extract project
-        run: |
-          unzip -q family-app-with-android-build-workflow.zip -d build-src
 
       - name: Install dependencies
-        working-directory: build-src/family-app-main
         run: npm install
 
       - name: Create Android project
-        working-directory: build-src/family-app-main
         run: npm run android:add
 
       - name: Build APK
-        working-directory: build-src/family-app-main/android
+        working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -54,4 +46,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: family-app-apk
-          path: build-src/family-app-main/android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
