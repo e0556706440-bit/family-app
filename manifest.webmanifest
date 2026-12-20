@@ -1,0 +1,14 @@
+{
+  "name": "המשפחה",
+  "short_name": "המשפחה",
+  "description": "הרשת החברתית של המשפחה",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8f0",
+  "theme_color": "#ff7a59",
+  "icons": [{"src":"icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
